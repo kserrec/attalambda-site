@@ -1,3 +1,82 @@
+# Teaching type systems on attalambda.com
+
+This update follows the 0.11.0 release. Keep the existing five pages, plain
+HTML, readable column, keyboard navigation and permanent links. Keep every
+explanation of how selectors, tags, numbers, Lists, errors, recursion and the
+host work. Use a complete example before introducing a term that describes it.
+Give each page its own job so readers can go straight to a command or work
+through the reasoning.
+
+## Phase 1 — Check what changed
+
+- [x] 1. Compared all seven public files with site commit `62edc9e`. The
+  deployed site matched it and described v0.8.0. The old lesson on runtime
+  types predated optional static checking. The links and download steps
+  still pointed to that earlier version.
+- [x] 2. Compared the 0.9.0 and 0.10.0 release records, the 0.11.0 language
+  implementation and its tests. Cover inference, selecting a checker,
+  partial evidence, list-case, explicit polymorphism, and the practical
+  changes to file loading, diagnostics and effects.
+- [x] 3. Verified that the Cloudflare build publishes the current HTML,
+  stylesheet and license. Keep that file set, the current navigation,
+  and all existing lesson anchors. No framework, client script or extra
+  deployment configuration is needed.
+
+## Phase 2 — Teach one execution model and three ways to check it
+
+- [x] 1. Home introduces the language as a Lisp for learning type theory.
+  Keep the runnable square example. Give readers a direct path to compare
+  the same program under different rules.
+- [x] 2. Learn connects the current explanation of tags and lazy evaluation
+  to static checking. Show a type conflict in a skipped branch, explain
+  checked source versus evaluated expressions, and contrast a named
+  identity with the same function received as a parameter. Introduce the
+  five Lisp forms for System F as the example needs them. Trace erasure,
+  type arguments, higher rank, and instantiation at a universal type.
+  Explain the limits of the evidence.
+- [x] 3. Examples supplies complete files with observed outputs, a matrix
+  of verdicts, and small edits that change the verdict. Compare three List
+  sums to show why handling the empty case explicitly matters.
+- [x] 4. Language gives a compact reference for checker selection, types,
+  scope, recursion, library limits, status codes and runtime behavior.
+  Connect operations and examples to the versioned API. Explain the
+  file-run and I/O changes where users encounter them.
+- [x] 5. Get started verifies the Linux archive, runs a file, checks it
+  without effects, compares modes and distinguishes the interactive shell
+  from file checking. Update every release link and source excerpt.
+
+The comparison starts with a named identity, moves the calls inside
+a function and adds a type to its parameter. It also shows a case
+where the two inference systems pass and System F fails. All three
+List sums print 6, with different obligations left open. The report
+excerpt uses the counting and diagnostic rules of the actual executable.
+
+## Phase 3 — Verify and publish
+
+- [x] 1. Downloaded the [0.11.0 release](https://github.com/kserrec/attalambda/releases/tag/v0.11.0)
+  anonymously and verified the archive against its checksum. Checked the
+  commands and interactive input with that executable. All 22 runnable
+  listings (15 distinct programs) produced the displayed output, including
+  line endings. The three verdicts and the default check matched for nine
+  comparison files and both suggested edits. Verified 174 links, including
+  35 distinct external destinations, and matched the four excerpts against
+  the tagged source at `9811c1b`.
+- [x] 2. Check HTML structure, links and fragments, then exercise navigation,
+  keyboard focus, disclosures, code scrolling, phone widths and a large
+  text or zoomed desktop view. Keep content readable without scripts.
+- [ ] 3. Push the verified site to main after the release is public. Check
+  the Cloudflare build and compare all seven files on the bare and www
+  domains with the committed source, including clean page URLs.
+
+Verified in Chrome 159 at 320, 390, 720 and 1440 CSS pixels, including
+a 2× desktop view at 720. Keyboard Tab reaches links and scrollable code.
+Enter activates disclosures. Both open and closed views fit without page
+overflow. The phone layout uses shorter linked table labels and a line
+break in the square example. All original anchors and the four source
+excerpts remain valid. No executable JavaScript is required by the site.
+
+---
+
 # Ground-up learning redesign
 
 Specification: `attalambda-site-ground-up-learning-redesign-spec.md`, supplied

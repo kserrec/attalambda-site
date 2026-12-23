@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="AttaLambda is a small language built on pure, untyped lambda calculus, with readable syntax, exact rational numbers, and runtime type checks.">
-  <title>AttaLambda — A small language built on lambda calculus</title>
+  <meta name="description" content="Learn type theory with a small Lisp. Run a program, then compare simple types, Hindley–Milner and System F on the same code.">
+  <title>AttaLambda — Learn type theory with a small Lisp</title>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -20,28 +20,40 @@
     </nav>
   </header>
   <main>
-    <h1>A small language built on lambda calculus</h1>
-    <p>AttaLambda is a small language built on pure, untyped lambda calculus.</p>
-    <p>Its ordinary computation is built from unary functions and application.
-      It adds readable syntax, exact rational numbers, and runtime type checks.
-      Input and output cross a separate host boundary.</p>
-
+    <h1>One program, three type systems</h1>
+    <p>AttaLambda is a small Lisp built on pure, untyped lambda calculus.
+      Use it to learn type theory by running a program and comparing what
+      three type checkers can tell you about the same code.</p>
+    <p>Here <code>square</code> multiplies a number by itself.
+      <code>map</code> applies it to each number in a list.</p>
     <pre tabindex="0" aria-label="A complete AttaLambda program"><code>#lang attalambda
 
 (def square x = (mult x x))
 
-(print (map square (list 1 2 3 4)))</code></pre>
+(print (map square
+            (list 1 2 3 4)))</code></pre>
     <p class="output-label">Output (no trailing newline)</p>
     <pre tabindex="0" aria-label="Program output"><code>[1, 4, 9, 16]</code></pre>
 
-    <p><a href="learn.html">Learn how it works from the ground up</a>,
-      <a href="language.html">explore the language</a>,
-      <a href="examples.html">see examples</a>, or
-      <a href="get-started.html">get started</a>.</p>
+    <p><a href="get-started.html">Try it on Linux</a> or
+      <a href="learn.html">start with a single function call</a>.</p>
+
+    <h2>Can one function work on a number and a Boolean?</h2>
+    <p>Take a function that returns whatever you give it. Does it matter
+      whether you call it by name or pass it to another function first?
+      <a href="examples.html#comparison">Compare three versions of this program</a>
+      under simple types, Hindley–Milner and System F.</p>
+    <p>Checking is optional. All three share one way of running programs.
+      After the type annotations and shorthand disappear, ordinary computation
+      uses just variables, one-argument functions and function calls.
+      That is <a href="learn.html#foundation">pure untyped lambda calculus</a>.</p>
+    <p>The <a href="language.html">language guide</a> covers exact numbers,
+      runtime checks and the boundary for input and output. Our goal is
+      a general-purpose Lisp that keeps this small core.</p>
   </main>
   <footer>
     <p>AttaLambda is open source under the
-      <a href="https://github.com/kserrec/attalambda/blob/v0.8.0/LICENSE">Apache License 2.0</a>.
+      <a href="https://github.com/kserrec/attalambda/blob/v0.11.0/LICENSE">Apache License 2.0</a>.
       This website uses the <a href="LICENSE">same license</a>.</p>
   </footer>
 </body>

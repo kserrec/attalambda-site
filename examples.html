@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Four complete AttaLambda programs: hello world, exact fractions, mapping over a list, and recursion, with their observed output.">
+  <meta name="description" content="Run complete AttaLambda programs and compare the three type checkers on identity functions, polymorphic arguments and recursive List sums.">
   <title>Examples — AttaLambda</title>
   <link rel="stylesheet" href="style.css">
 </head>
@@ -23,9 +23,12 @@
     <h1>Examples</h1>
     <p>Each program is complete. Save it in a file ending in <code>.attl</code>
       and follow <a href="get-started.html">Get started</a> to run it.
-      These outputs were observed with AttaLambda v0.8.0. The examples use
+      These outputs were observed with AttaLambda v0.11.0. The examples use
       <code>print</code>, which does not add a trailing newline.</p>
 
+    <p>Start with <a href="#hello-world">hello world</a> or jump to
+      <a href="#comparison">three ways to use one function</a> and
+      <a href="#sum">three ways to check a List sum</a>.</p>
     <h2 id="hello-world">Hello world</h2>
     <p>Print a string; its rendered form includes quotation marks.</p>
     <pre tabindex="0" aria-label="Hello world program"><code>#lang attalambda
@@ -50,7 +53,8 @@
 
 (def square x = (mult x x))
 
-(print (map square (list 1 2 3 4)))</code></pre>
+(print (map square
+            (list 1 2 3 4)))</code></pre>
     <p class="output-label">Output</p>
     <pre tabindex="0" aria-label="List mapping output"><code>[1, 4, 9, 16]</code></pre>
 
@@ -69,23 +73,161 @@
     <p class="output-label">Output</p>
     <pre tabindex="0" aria-label="Factorial output"><code>120</code></pre>
 
+    <h2 id="comparison">Three ways to use one function</h2>
+    <p>Each file prints <code>1</code>. Predict the result of each
+      <a href="get-started.html#check">check</a> before opening the table.
+      A full pass means the checker established every type obligation.
+      A partial result leaves a question open. A failure identifies a conflict.</p>
+
+    <h3 id="named">1. Call the function by name</h3>
+    <p>Save as <code>named.attl</code>. The first call returns
+      <code>TRUE</code>, so the second call supplies the answer.</p>
+    <pre tabindex="0" aria-label="Named identity program"><code>#lang attalambda
+
+(def identity x = x)
+
+(print (if (identity TRUE) (identity 1) 0))</code></pre>
+    <p class="output-label">Output</p>
+    <pre tabindex="0" aria-label="Named identity output"><code>1</code></pre>
+
+    <h3 id="passed">2. Pass the function as an argument</h3>
+    <p>Save as <code>passed.attl</code>. We define <code>use-both</code>
+      here. Its name refers to the two types of input it gives
+      <code>f</code>, a Boolean and a number.</p>
+    <pre tabindex="0" aria-label="Identity as a parameter program"><code>#lang attalambda
+
+(def identity x = x)
+(def use-both f =
+  (if (f TRUE) (f 1) 0))
+
+(print (use-both identity))</code></pre>
+    <p class="output-label">Output</p>
+    <pre tabindex="0" aria-label="Identity as a parameter output"><code>1</code></pre>
+
+    <h3 id="explicit">3. Give the parameter a type</h3>
+    <p>Save as <code>use-both.attl</code>. The type of <code>f</code>
+      now says each call can choose its own type. Choose <code>Bool</code>
+      for the condition and <code>Rat</code> for the number.</p>
+    <pre tabindex="0" aria-label="Explicitly polymorphic parameter program"><code>#lang attalambda
+
+(def identity =
+  (type-lambda (a)
+    (lambda ((: x a)) x)))
+
+(def use-both (: f (forall (a) (-&gt; a a))) =
+  (if ((type-apply f Bool) TRUE)
+      ((type-apply f Rat) 1)
+      0))
+
+(print (use-both identity))</code></pre>
+    <p class="output-label">Output</p>
+    <pre tabindex="0" aria-label="Explicitly polymorphic parameter output"><code>1</code></pre>
+    <details>
+      <summary>Compare the nine verdicts</summary>
+      <table class="verdicts">
+        <caption>Checking the three files above</caption>
+        <thead><tr><th scope="col">Call</th><th scope="col">simple</th><th scope="col">hm</th><th scope="col">system-f</th></tr></thead>
+        <tbody>
+          <tr><th scope="row"><a href="#named">By name</a></th><td>FAIL</td><td>FULL PASS</td><td>PARTIAL</td></tr>
+          <tr><th scope="row"><a href="#passed">Via f</a></th><td>FAIL</td><td>FAIL</td><td>PARTIAL</td></tr>
+          <tr><th scope="row"><a href="#explicit">Typed f</a></th><td>FAIL</td><td>FAIL</td><td>FULL PASS</td></tr>
+        </tbody>
+      </table>
+      <p><code>simple</code> requires one type for each of our definitions.
+        <code>hm</code> can reuse the definition at different types, but
+        calls through the parameter still have to agree. Both checkers
+        remove the annotations from the third file and see the second
+        program again.</p>
+      <p>System F needs the missing parameter types in the first two files.
+        In the third it verifies both calls.
+        <a href="learn.html#polymorphic-parameter">See how the types fit together</a>.</p>
+    </details>
+
+    <h3 id="omitted">What if we leave out the type argument?</h3>
+    <p>Try a single call to the typed identity function.</p>
+    <pre tabindex="0" aria-label="Identity without a type argument program"><code>#lang attalambda
+
+(def identity =
+  (type-lambda (a)
+    (lambda ((: x a)) x)))
+
+(print (identity 7))</code></pre>
+    <p class="output-label">Output</p>
+    <pre tabindex="0" aria-label="Identity without a type argument output"><code>7</code></pre>
+    <p>Now both inference systems pass and System F fails. Replace the last
+      line with <code>(print ((type-apply identity Rat) 7))</code>.
+      All three pass. Both versions print the same number.</p>
+
+    <h2 id="sum">Three ways to check a List sum</h2>
+    <h3>1. Test for the empty List</h3>
+    <p>The empty List sums to zero. Otherwise add its first element to
+      the sum of the rest.</p>
+    <pre tabindex="0" aria-label="Sum with head and tail program"><code>#lang attalambda
+
+(rec sum xs =
+  (if (is-nil xs)
+      0
+      (add (head xs) (sum (tail xs)))))
+
+(print (sum (list 1 2 3)))</code></pre>
+    <p class="output-label">Output</p>
+    <pre tabindex="0" aria-label="Sum with head and tail output"><code>6</code></pre>
+    <p>All three report <code>PARTIAL</code>. Look at the two gaps in
+      the <code>hm</code> report. You can see that <code>head</code> and
+      <code>tail</code> are reached only for a nonempty List. This checker
+      cannot carry that fact from the condition to those calls. Both
+      operations can return an Error on an empty List.</p>
+
+    <h3>2. Ask for the two cases directly</h3>
+    <p><code>list-case</code> passes a head and tail to the function only
+      when they exist. For an empty List it returns the last argument.</p>
+    <pre tabindex="0" aria-label="Sum with list-case program"><code>#lang attalambda
+
+(rec sum xs =
+  (list-case xs
+    (lambda (h t) (add h (sum t)))
+    0))
+
+(print (sum (list 1 2 3)))</code></pre>
+    <p class="output-label">Output</p>
+    <pre tabindex="0" aria-label="Sum with list-case output"><code>6</code></pre>
+    <p><code>hm</code> and <code>simple</code> now give a full pass.
+      System F still needs types for the recursive name and parameters.</p>
+
+    <h3>3. Write down the types</h3>
+    <pre tabindex="0" aria-label="Annotated List sum program"><code>#lang attalambda
+
+(rec (: sum (-&gt; (List Rat) Rat)) (: xs (List Rat)) =
+  (list-case xs
+    (lambda ((: h Rat) (: t (List Rat)))
+      (add h (sum t)))
+    0))
+
+(print (sum (list 1 2 3)))</code></pre>
+    <p class="output-label">Output</p>
+    <pre tabindex="0" aria-label="Annotated List sum output"><code>6</code></pre>
+    <p>All three give a full pass. The recursive name promises that
+      <code>sum</code> takes a List of numbers and returns a number.
+      The head is a number and the tail has the same type as the original List.
+      <a href="language.html#recursion">Read the recursion rules</a>.</p>
+
     <h2 id="larger-examples">Larger examples</h2>
-    <p>The language repository includes complete examples for AttaLambda v0.8.0:</p>
+    <p>The language repository includes complete examples for AttaLambda v0.11.0:</p>
     <ul>
-      <li><a href="https://github.com/kserrec/attalambda/blob/v0.8.0/examples/file-round-trip.attl">File
+      <li><a href="https://github.com/kserrec/attalambda/blob/v0.11.0/examples/file-round-trip.attl">File
         round trip</a> writes a file and reads it back. Run it in an empty
         scratch directory: it creates or replaces <code>attalambda-round-trip.txt</code>.</li>
-      <li><a href="https://github.com/kserrec/attalambda/blob/v0.8.0/examples/http-server.attl">HTTP
+      <li><a href="https://github.com/kserrec/attalambda/blob/v0.11.0/examples/http-server.attl">HTTP
         example</a> prints a local URL, serves one request, closes its listener,
         and exits.</li>
-      <li><a href="https://github.com/kserrec/attalambda/blob/v0.8.0/examples/foundations.attl">Foundations</a>
+      <li><a href="https://github.com/kserrec/attalambda/blob/v0.11.0/examples/foundations.attl">Foundations</a>
         brings together exact numbers, byte conversion, Options, Results, and
         persistent Maps.</li>
     </ul>
   </main>
   <footer>
     <p>AttaLambda is open source under the
-      <a href="https://github.com/kserrec/attalambda/blob/v0.8.0/LICENSE">Apache License 2.0</a>.
+      <a href="https://github.com/kserrec/attalambda/blob/v0.11.0/LICENSE">Apache License 2.0</a>.
       This website uses the <a href="LICENSE">same license</a>.</p>
   </footer>
 </body>

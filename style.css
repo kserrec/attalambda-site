@@ -189,3 +189,15 @@ footer {
 footer p {
   margin-bottom: 0.5rem;
 }
+
+@media (max-width: 28rem) {
+  .verdicts {
+    font-size: 0.85rem;
+    overflow-wrap: normal;
+  }
+
+  .verdicts th,
+  .verdicts td {
+    padding-inline: 0.15rem;
+  }
+}

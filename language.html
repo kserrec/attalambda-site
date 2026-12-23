@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Understand AttaLambda’s lambda-calculus foundation, readable syntax, exact numbers, runtime types, recursion, and separate boundary for effects.">
+  <meta name="description" content="A guide to the Lisp syntax, runtime values, effects and three optional type systems in AttaLambda 0.11.0, with commands and report meanings.">
   <title>The language — AttaLambda</title>
   <link rel="stylesheet" href="style.css">
 </head>
@@ -23,8 +23,14 @@
     <h1>The language</h1>
     <p>AttaLambda builds ordinary computation from pure, untyped lambda calculus,
       adds readable syntax and runtime contracts, and uses a separate host
-      boundary for effects. This page is a concise overview of version 0.8.0.
+      boundary for effects. This page is a concise overview of version 0.11.0.
       <a href="learn.html">Learn</a> develops the ideas from the ground up.</p>
+    <nav aria-label="On this page">
+      <a href="#syntax">Syntax</a> · <a href="#types">Runtime types</a> ·
+      <a href="#checking">Checkers</a> · <a href="#system-f">System F</a> ·
+      <a href="#reports">Reports</a> · <a href="#data">Data</a> ·
+      <a href="#effects">Effects</a>
+    </nav>
 
     <h2 id="computation">Computational model</h2>
     <p>Variables, unary lambda abstraction, and application form the
@@ -34,6 +40,9 @@
     <p><a href="learn.html#foundation">Learn: the three building blocks</a>.</p>
 
     <h2 id="syntax">Syntax and sugar</h2>
+    <p>AttaLambda uses Lisp syntax throughout, including for types.
+      Names and literals can stand alone or combine in nested parenthesized
+      lists. These forms are called S-expressions.</p>
     <p>Program files end in <code>.attl</code> and begin with
       <code>#lang attalambda</code>. In an application, the function comes
       first: <code>(add 2 3)</code>.</p>
@@ -59,11 +68,125 @@
       String, Rat, Unit, Byte, Option, and Map. Public <code>TRUE</code> and
       <code>FALSE</code> carry the Bool tag; public <code>if</code> checks it.</p>
     <p>Public operations check their required argument tags at runtime and
-      return Errors on mismatches. This does not constitute a compile-time
-      static type system. Ordinary functions are untagged lambdas; there is
+      return Errors on mismatches. The same checks run regardless of any
+      static verdict. Ordinary functions are untagged lambdas. There is
       no public Function or Any tag.</p>
     <p><a href="learn.html#objects">Learn: objects as selector lambdas</a> and
       <a href="learn.html#runtime-types">runtime checking</a>.</p>
+
+    <h2 id="checking">Optional static checking</h2>
+    <p>Check one <code>.attl</code> file at a time. The checker reads the
+      file once and examines the whole program, including unused definitions
+      and both branches of a conditional. It never evaluates the program.
+      Running the file is a separate command.</p>
+    <dl>
+      <dt><code>--check=simple</code> · Simple types</dt>
+      <dd>Each name you bind has one type across all its uses. Built-in
+        functions such as <code>map</code> keep their general library types.</dd>
+      <dt><code>--check=hm</code> · Hindley–Milner</dt>
+      <dd>This is the default for <code>--check</code>. The checker infers
+        types. At a definition or <code>let</code> binding, it can generalize
+        type variables that do not depend on the surrounding bindings.
+        Each use can choose fresh types for those variables. A function
+        parameter still has one type within the body.</dd>
+      <dt><code>--check=system-f</code> · Explicit System F</dt>
+      <dd>You supply parameter types and write where a type is introduced
+        and where it is chosen. The checker works out result types.
+        A parameter or result can itself be polymorphic.</dd>
+    </dl>
+    <p>The first two checkers erase type annotations, type abstractions and
+      type applications. When they do, the report says <code>Input: erased</code>.
+      Only System F checks the types you wrote. All modes require well-formed
+      syntax. For example, an arrow missing its result type is invalid source.</p>
+    <p><a href="examples.html#comparison">Compare the three systems on one
+      example</a> or <a href="get-started.html#check">try the commands</a>.</p>
+
+    <h2 id="system-f">Five forms for System F</h2>
+    <dl>
+      <dt><code>(: x Rat)</code></dt>
+      <dd>Give a parameter a type in <code>lambda</code>, <code>def</code>
+        or <code>rec</code>. In <code>(lambda ((: x Rat)) x)</code> the
+        outer list holds one parameter. The inner list describes it.</dd>
+      <dt><code>(-&gt; A B)</code></dt>
+      <dd>A function from <code>A</code> to <code>B</code>. Nest the arrows
+        for more arguments, as in <code>(-&gt; Rat (-&gt; Rat Rat))</code>.</dd>
+      <dt><code>(forall (a) (-&gt; a a))</code></dt>
+      <dd>A universal type. For each choice of <code>a</code>, the
+        function takes an <code>a</code> and returns an <code>a</code>.</dd>
+      <dt><code>(type-lambda (a) (lambda ((: x a)) x))</code></dt>
+      <dd>Introduce an arbitrary type <code>a</code>. The body must work
+        for every choice of that type. This expression has the universal
+        type above.</dd>
+      <dt><code>(type-apply identity Rat)</code></dt>
+      <dd>Choose one type for the outermost <code>forall</code>. Given the
+        identity function above, this yields a function of type
+        <code>(-&gt; Rat Rat)</code>. To call it, write
+        <code>((type-apply identity Rat) 7)</code>.</dd>
+    </dl>
+    <p>Each <code>forall</code> or <code>type-lambda</code> binds one type
+      name in its body. The nearest matching type binder wins. Types and
+      values have separate scopes. An existing function named
+      <code>type-apply</code> or <code>type-lambda</code> keeps its meaning.</p>
+    <p>Base types are <code>Rat</code>, <code>Bool</code>, <code>String</code>,
+      <code>Char</code>, <code>Byte</code>, <code>Unit</code> and
+      <code>Error</code>. Container types are <code>(List A)</code>,
+      <code>(Option A)</code>, <code>(Result A)</code> and
+      <code>(Map K V)</code>. Here <code>A</code>, <code>K</code> and
+      <code>V</code> stand for types. A Result varies in its success type.
+      Its failure holds an Error. A String has its own static type even
+      though its payload uses a List of Char.</p>
+    <details>
+      <summary>When does a library call need more information?</summary>
+      <p>For a polymorphic function you define, System F requires a type
+        application before a value call. For a built-in, the checker can
+        often find the type from the arguments at that call. For example,
+        <code>(list 1)</code> gives the element type <code>Rat</code>.
+        A bare <code>NIL</code> gives no element to inspect. Write
+        <code>(type-apply NIL Rat)</code> for an empty List of numbers.</p>
+      <p>Some library operations require data. The six base types other
+        than <code>Error</code> qualify, as do containers whose type
+        arguments all qualify. Functions, universal types and an arbitrary
+        type variable do not establish this requirement. For example,
+        you can return an arbitrary <code>x</code> unchanged, but its
+        type alone cannot establish that <code>print</code> can render it.</p>
+      <p>See the <a href="https://github.com/kserrec/attalambda/blob/v0.11.0/docs/static-checking-contracts.md">library contracts</a>
+        and <a href="https://github.com/kserrec/attalambda/blob/v0.11.0/docs/design/system-f.md#library-constants">System F rules for built-ins</a>.</p>
+    </details>
+
+    <h2 id="reports">Reading a report</h2>
+    <dl>
+      <dt><code>FULL PASS</code> · exit status 0</dt>
+      <dd>Every definition and expression checks under the selected rules
+        and library contracts. This leaves open whether the program
+        terminates or an external operation succeeds.</dd>
+      <dt><code>FAIL</code> · exit status 1</dt>
+      <dd>At least one type conflict is definite. This takes precedence
+        even when other parts remain unproved.</dd>
+      <dt><code>PARTIAL</code> · exit status 2</dt>
+      <dd>No definite conflict was found, but at least one obligation
+        remains open. Look for a missing annotation or a library operation
+        whose possible Error is outside the type the checker can express.</dd>
+    </dl>
+    <p>For example, here is part of the <code>hm</code> report for
+      <a href="examples.html#explicit">the annotated parameter</a>.</p>
+    <pre tabindex="0" aria-label="Excerpt from the Hindley–Milner report"><code>System: hm
+Input: erased
+Definitions: 1/2 fully checked (50.0%)
+Expressions: 11/16 fully checked (68.8%)
+Unproved regions: 0
+Type conflicts: 1</code></pre>
+    <p>The checker found a conflict in <code>use-both</code>. Zero unproved
+      regions means there were no open questions. A known conflict still
+      prevents a full pass.</p>
+    <p>The report counts fully checked definitions and source expressions
+      separately. Generated helper calls do not inflate the count.
+      A percentage measures how much was checked. It gives no probability
+      that the program is correct. Diagnostics count lines from one and
+      columns from zero.</p>
+    <p>Invalid arguments (64), invalid source (65), unavailable or
+      refused files (66), internal or report failures (70) and interruption
+      (130) are separate from these three verdicts.
+      <a href="https://github.com/kserrec/attalambda/blob/v0.11.0/docs/static-checking-corpus.md">See measurements on the five included files</a>.</p>
 
     <h2 id="numbers">Exact numbers</h2>
     <p>Numbers are exact Rats: a signed numerator over a positive denominator,
@@ -84,6 +207,11 @@
       <code>map</code>, <code>filter</code>, and <code>reduce</code>.
       Strings, characters, bytes, and conversion between strings and byte
       lists are also available.</p>
+    <p><code>(list-case xs on-cons if-empty)</code> checks the List.
+      For <code>NIL</code> it selects <code>if-empty</code>. Otherwise it
+      calls <code>on-cons</code> with the head and tail. The unselected
+      branch stays unevaluated. A value of the wrong type produces an Error.
+      <a href="examples.html#sum">Compare three ways to check a List sum</a>.</p>
     <p>Options represent presence or expected absence: <code>some</code> and
       <code>NONE</code>. Use <code>option-case</code> to select what happens
       in each case. Results represent success or failure:
@@ -108,6 +236,11 @@
     <p><code>rec</code> defines a function that can call itself. It expands
       through a fixed-point combinator built from lambdas and application.
       A self-recursive ordinary <code>def</code> is intentionally rejected.</p>
+    <p>Within a recursive body, every recursive call uses the same type.
+      System F requires a full type for the recursive name, such as
+      <code>(: sum (-&gt; (List Rat) Rat))</code>. That type must have no
+      free variables or <code>forall</code>. The body must agree
+      with that type. See the <a href="examples.html#sum">annotated sum</a>.</p>
     <p><a href="examples.html#recursion">Run factorial</a>, or
       <a href="learn.html#recursion">learn how the recursive connection works</a>.</p>
 
@@ -124,20 +257,39 @@
       Ok containing None at end of input, or Err on failure.
       <a href="learn.html#host">Learn: the host boundary</a>.</p>
 
+    <details>
+      <summary>What happens when a file runs or writes another file?</summary>
+      <p>The launcher reads the source you supplied. It ignores compiled
+        files beside it and disallows reader extensions. Source diagnostics
+        point to the file location. A repeated definition points to the
+        later occurrence. Ctrl+C interrupts a run with status 130.</p>
+      <p><code>write-file</code> writes a temporary file beside the destination
+        and renames the completed file into place. A failed write leaves
+        the original intact. Replacing a regular file preserves its permission
+        bits. Replacing a symbolic link replaces the link itself and leaves
+        its former target alone.</p>
+      <p><code>tcp-listen</code> enables address reuse so a server can
+        restart on a recently closed port. See the
+        <a href="https://github.com/kserrec/attalambda/blob/v0.11.0/docs/design/host-boundary.md">host contracts</a>
+        for details.</p>
+    </details>
+
     <h2>Running programs and going further</h2>
     <p><a href="get-started.html">Get started</a> covers the Linux download,
       file execution, and the <code>atta&gt;</code> interactive shell.
       <a href="examples.html#larger-examples">Larger examples</a> combine
       files, networking, and data operations.</p>
     <p>This overview and <a href="learn.html">Learn</a> describe
-      <a href="https://github.com/kserrec/attalambda/releases/tag/v0.8.0">AttaLambda
-      v0.8.0</a>, checked against its
-      <a href="https://github.com/kserrec/attalambda/tree/f309199baa170ba5b12ff6b18b60dc49c114a8a1">release source</a>
-      and public Linux artifact.</p>
+      <a href="https://github.com/kserrec/attalambda/releases/tag/v0.11.0">AttaLambda
+      v0.11.0</a>, checked against its
+      <a href="https://github.com/kserrec/attalambda/tree/v0.11.0">release source</a>
+      and public Linux artifact. The
+      <a href="https://github.com/kserrec/attalambda/blob/v0.11.0/docs/API.md">full API reference</a>
+      lists the operations and their contracts.</p>
   </main>
   <footer>
     <p>AttaLambda is open source under the
-      <a href="https://github.com/kserrec/attalambda/blob/v0.8.0/LICENSE">Apache License 2.0</a>.
+      <a href="https://github.com/kserrec/attalambda/blob/v0.11.0/LICENSE">Apache License 2.0</a>.
       This website uses the <a href="LICENSE">same license</a>.</p>
   </footer>
 </body>
