@@ -64,9 +64,14 @@ excerpt uses the counting and diagnostic rules of the actual executable.
 - [x] 2. Check HTML structure, links and fragments, then exercise navigation,
   keyboard focus, disclosures, code scrolling, phone widths and a large
   text or zoomed desktop view. Keep content readable without scripts.
-- [ ] 3. Push the verified site to main after the release is public. Check
-  the Cloudflare build and compare all seven files on the bare and www
-  domains with the committed source, including clean page URLs.
+- [x] 3. Published [site commit `5f100b2`](https://github.com/kserrec/attalambda-site/commit/5f100b2e063e3512a4f8ee72f68cbb51589265cd)
+  after the release went live. [Cloudflare Workers build](https://github.com/kserrec/attalambda-site/runs/158762982148)
+  `13b3beb0-48c3-4cee-bb02-e99c715dcb9f` completed at
+  `2026-12-23T16:41:26Z` and deployed version
+  `c6dd141c-4e04-4dd9-a8a3-4eaf3012c49c`. After the update reached both
+  domains, two successive checks returned HTTP 200 and identical bytes
+  for all 24 URLs. Each domain served five HTML files, the stylesheet,
+  the license and the five corresponding page URLs without extensions.
 
 Verified in Chrome 159 at 320, 390, 720 and 1440 CSS pixels, including
 a 2× desktop view at 720. Keyboard Tab reaches links and scrollable code.
