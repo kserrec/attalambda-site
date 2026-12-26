@@ -21,7 +21,15 @@ System Fω and two working programs written in AttaLambda.
   at 320, 390, 720 and 1440 CSS pixels with disclosures open and closed.
   Tab reached navigation, Enter opened disclosures and the arrow keys
   scrolled long code. At 720 pixels the device scale factor was two.
-- [ ] Publish after the GitHub release and verify both domains again.
+- [x] Published [`8c9a9de`](https://github.com/kserrec/attalambda-site/commit/8c9a9de16c8e1fa55a81b46eda8beba7f3e4e570)
+  after [0.12.0](https://github.com/kserrec/attalambda/releases/tag/v0.12.0)
+  went live. All 38 distinct external links returned HTTP 200.
+  [Workers build](https://github.com/kserrec/attalambda-site/runs/160867652590)
+  `2719e478-654a-4b81-ac6d-3222c7a1d877` deployed version
+  `3df764c1-8563-4cc6-bc2c-41caadff35de` at `2026-12-26T23:56:53Z`.
+  After propagation, two consecutive checks of all 24 URLs on
+  attalambda.com and www.attalambda.com matched the five HTML files,
+  their five extensionless routes, stylesheet and license byte for byte.
 
 ---
 
