@@ -1,3 +1,30 @@
+# Lisp programs and four ways to check them
+
+The 0.12.0 release brings symbols, quotation, hygienic macros, modules,
+System Fω and two working programs written in AttaLambda.
+
+- [x] Compared the seven files and five clean page URLs on both
+  public domains with `657fa0c`. All 24 matched. Keep the same URLs,
+  page structure, lesson anchors and script-free delivery.
+- [x] Follow a call from quoted data through expansion and module use.
+  Compare the four checkers on existing examples and introduce kinds
+  through a change that affects checking and leaves execution intact.
+- [x] The Linux archive from `5a66c8d` and the source launcher ran all
+  28 complete listings, including a library and entry tested together.
+  With four edits and two quoted expressions this gave 33 program runs
+  and 120 checking commands per path. Verified the interpreter, scope
+  checker and shell examples separately. One initial source check of
+  the List sum returned 70 during concurrent testing. It passed without
+  changes on a direct repeat, 32 further repeats and the repeated set.
+- [x] Checked 200 links including the versioned source targets, all
+  54 anchors and four source excerpts. Chrome 159 passed 40 layout checks
+  at 320, 390, 720 and 1440 CSS pixels with disclosures open and closed.
+  Tab reached navigation, Enter opened disclosures and the arrow keys
+  scrolled long code. At 720 pixels the device scale factor was two.
+- [ ] Publish after the GitHub release and verify both domains again.
+
+---
+
 # Teaching type systems on attalambda.com
 
 This update follows the 0.11.0 release. Keep the existing five pages, plain

@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Start with lambda calculus, build up data and recursion, and see why simple types, Hindley–Milner and System F disagree about the same program.">
+  <meta name="description" content="Start with lambda calculus, build up data and recursion, and see why simple types, Hindley–Milner, System F and System Fω disagree about the same program.">
   <title>Learn — AttaLambda from the ground up</title>
   <link rel="stylesheet" href="style.css">
 </head>
@@ -23,7 +23,7 @@
     <h1>Learn AttaLambda from the ground up</h1>
     <p>Learn lambda calculus by watching AttaLambda disappear into it.</p>
     <p>Start with a name, a function, and a function call. We will build up to
-      data, runtime types, errors, recursion, input and output, and three ways
+      data, runtime types, errors, recursion, input and output, and four ways
       to check a program before running it. You do not
       need to know lambda calculus or Lisp to follow along.</p>
     <p>Already comfortable with the calculus? Start with
@@ -33,7 +33,7 @@
       show implementation code; blocks labeled “conceptual view” are drawings
       in text. Complete runnable programs begin with <code>#lang attalambda</code>.
       The examples and source links here describe
-      <a href="https://github.com/kserrec/attalambda/releases/tag/v0.11.0">AttaLambda 0.11.0</a>.</p>
+      <a href="https://github.com/kserrec/attalambda/releases/tag/v0.12.0">AttaLambda 0.12.0</a>.</p>
 
     <nav aria-label="On this page">
       <ol>
@@ -57,6 +57,9 @@
         <li><a href="#inference">One name, two types</a></li>
         <li><a href="#polymorphic-parameter">Passing a polymorphic function</a></li>
         <li><a href="#erasure">What remains when the types disappear?</a></li>
+        <li><a href="#kinds">What can take a type as an argument?</a></li>
+        <li><a href="#quotation">When is a call just data?</a></li>
+        <li><a href="#macros">How can we define a new form?</a></li>
         <li><a href="#whole-picture">Putting it together</a></li>
       </ol>
     </nav>
@@ -141,9 +144,9 @@
         into simpler existing forms is called <em>syntactic sugar</em>.
         <code>define</code> above is the implementation's binding syntax,
         not an additional command to write in an <code>.attl</code> file.</p>
-      <p>The release's <a href="https://github.com/kserrec/attalambda/blob/v0.11.0/macros/macros.rkt">def macro</a>
+      <p>The release's <a href="https://github.com/kserrec/attalambda/blob/v0.12.0/macros/macros.rkt">def macro</a>
         constructs precisely these nested unary lambdas. Its
-        <a href="https://github.com/kserrec/attalambda/blob/v0.11.0/lang/expander.rkt">language expander</a>
+        <a href="https://github.com/kserrec/attalambda/blob/v0.12.0/lang/expander.rkt">language expander</a>
         also expands multiple-argument calls one argument at a time.</p>
     </section>
 
@@ -160,7 +163,7 @@ raw-true apple orange  → apple
 raw-false apple orange → orange</code></pre>
       <p>A Boolean can be a function that selects one of two arguments. Data can
         be behavior. These equations show the meaning of the release's
-        <a href="https://github.com/kserrec/attalambda/blob/v0.11.0/core/logic.rkt">raw Boolean functions</a>.</p>
+        <a href="https://github.com/kserrec/attalambda/blob/v0.12.0/core/logic.rkt">raw Boolean functions</a>.</p>
       <p><strong>These are the internal, raw selectors.</strong> The public
         AttaLambda values <code>TRUE</code> and <code>FALSE</code> add a type tag
         around them. We will build that surrounding structure next.</p>
@@ -196,7 +199,7 @@ raw-false apple orange → orange</code></pre>
         right value. The release's <code>raw-first</code> and
         <code>raw-second</code> do exactly this. A pair needs no primitive
         container: it is a function waiting for a selector.</p>
-      <p>Source: <a href="https://github.com/kserrec/attalambda/blob/v0.11.0/core/pair.rkt">pair constructor and selectors</a>.
+      <p>Source: <a href="https://github.com/kserrec/attalambda/blob/v0.12.0/core/pair.rkt">pair constructor and selectors</a>.
         Names beginning with <code>raw-</code> here describe internal functions,
         not additional public commands.</p>
     </section>
@@ -251,7 +254,7 @@ raw-false apple orange → orange</code></pre>
         encoded values. Angle-bracketed names such as <code>&lt;rat-payload&gt;</code>
         mark omitted structure; they are not executable syntax.</p>
       <p>We will keep this convention for all the values that follow.
-        Source: <a href="https://github.com/kserrec/attalambda/blob/v0.11.0/core/objects.rkt">object construction and access</a>.</p>
+        Source: <a href="https://github.com/kserrec/attalambda/blob/v0.12.0/core/objects.rkt">object construction and access</a>.</p>
     </section>
 
     <section aria-labelledby="runtime-types">
@@ -276,8 +279,8 @@ raw-false apple orange → orange</code></pre>
         function carries no such tag. Later we will <a href="#checking">check
         source code without running it</a>. That is a separate, optional
         operation.</p>
-      <p>Sources: <a href="https://github.com/kserrec/attalambda/blob/v0.11.0/core/typed-logic.rkt">public Booleans</a>
-        and <a href="https://github.com/kserrec/attalambda/blob/v0.11.0/core/typecheck.rkt">runtime argument checking</a>.</p>
+      <p>Sources: <a href="https://github.com/kserrec/attalambda/blob/v0.12.0/core/typed-logic.rkt">public Booleans</a>
+        and <a href="https://github.com/kserrec/attalambda/blob/v0.12.0/core/typecheck.rkt">runtime argument checking</a>.</p>
     </section>
 
     <section aria-labelledby="tags">
@@ -297,7 +300,7 @@ raw-false apple orange → orange</code></pre>
         encodings here; an AttaLambda numeric literal uses the different
         representation in the next section.</p>
       <table>
-        <caption>Public type-tag assignments in AttaLambda 0.11.0</caption>
+        <caption>Public type-tag assignments in AttaLambda 0.12.0</caption>
         <thead><tr><th scope="col">Church numeral</th><th scope="col">Type</th></tr></thead>
         <tbody>
           <tr><td>0</td><td>Error</td></tr>
@@ -312,13 +315,14 @@ raw-false apple orange → orange</code></pre>
           <tr><td>9</td><td>Byte</td></tr>
           <tr><td>10</td><td>Option</td></tr>
           <tr><td>11</td><td>Map</td></tr>
+          <tr><td>12</td><td>Symbol</td></tr>
         </tbody>
       </table>
       <p>Now <code>{ type: church-seven, value: &lt;rat-payload&gt; }</code>
         has a more precise meaning: the tag is a function that performs seven
         steps. The tag comparison is also implemented with lambdas.</p>
       <p>These assignments come from
-        <a href="https://github.com/kserrec/attalambda/blob/v0.11.0/core/tags.rkt">core/tags.rkt</a>.
+        <a href="https://github.com/kserrec/attalambda/blob/v0.12.0/core/tags.rkt">core/tags.rkt</a>.
         Church numerals also encode small metadata such as Error kinds and
         argument positions.</p>
     </section>
@@ -360,9 +364,9 @@ raw-false apple orange → orange</code></pre>
         <p>For 42, the sign is raw true, the numerator bits represent binary
           <code>101010</code>, and the denominator bits represent <code>1</code>.
           Zero is normalized to positive 0/1.</p>
-        <p>Sources: <a href="https://github.com/kserrec/attalambda/blob/v0.11.0/core/rat.rkt">rational payloads</a>,
-          <a href="https://github.com/kserrec/attalambda/blob/v0.11.0/core/int.rkt">signed numerators</a>,
-          <a href="https://github.com/kserrec/attalambda/blob/v0.11.0/core/binary-nat.rkt">binary magnitudes</a>.</p>
+        <p>Sources: <a href="https://github.com/kserrec/attalambda/blob/v0.12.0/core/rat.rkt">rational payloads</a>,
+          <a href="https://github.com/kserrec/attalambda/blob/v0.12.0/core/int.rkt">signed numerators</a>,
+          <a href="https://github.com/kserrec/attalambda/blob/v0.12.0/core/binary-nat.rkt">binary magnitudes</a>.</p>
       </details>
     </section>
 
@@ -400,8 +404,8 @@ raw-false apple orange → orange</code></pre>
         returns the head. An empty <code>xs</code> selects <code>0</code>.
         Only the selected branch runs. Once we have recursion, we can
         <a href="examples.html#sum">use this to sum a List</a>.</p>
-      <p>Sources: <a href="https://github.com/kserrec/attalambda/blob/v0.11.0/core/errors.rkt">raw-cons and canonical NIL</a>,
-        <a href="https://github.com/kserrec/attalambda/blob/v0.11.0/core/lists.rkt">List access and operations</a>.
+      <p>Sources: <a href="https://github.com/kserrec/attalambda/blob/v0.12.0/core/errors.rkt">raw-cons and canonical NIL</a>,
+        <a href="https://github.com/kserrec/attalambda/blob/v0.12.0/core/lists.rkt">List access and operations</a>.
         We only need the node structure here; the public operations are
         summarized in <a href="language.html#data">Language</a>.</p>
     </section>
@@ -426,7 +430,7 @@ None: { type: church-ten,
         value: pair(raw-false, raw-false) }</code></pre>
       <p>Public <code>some</code> passes an Error argument along instead of
         hiding it inside Some. Expected absence and failure are different ideas.
-        Source: <a href="https://github.com/kserrec/attalambda/blob/v0.11.0/core/option.rkt">Option construction and selection</a>.</p>
+        Source: <a href="https://github.com/kserrec/attalambda/blob/v0.12.0/core/option.rkt">Option construction and selection</a>.</p>
     </section>
 
     <section aria-labelledby="results">
@@ -458,7 +462,7 @@ Err: { type: church-four,
         succeed?”</strong> A successful operation can even return an Option:
         <code>read-line</code> returns an Ok containing None at end of input,
         while an input failure is an Err.</p>
-      <p>Source: <a href="https://github.com/kserrec/attalambda/blob/v0.11.0/core/result.rkt">Result construction and access</a>.
+      <p>Source: <a href="https://github.com/kserrec/attalambda/blob/v0.12.0/core/result.rkt">Result construction and access</a>.
         The next section explains the Error inside an Err.</p>
     </section>
 
@@ -524,9 +528,9 @@ frame  = pair(&lt;String "add"&gt;,
           expected its second Rat. New frames are prepended internally; the
           rendered diagnostic shows them from the original failure outward.</p>
       </details>
-      <p>Sources: <a href="https://github.com/kserrec/attalambda/blob/v0.11.0/core/errors.rkt">Error structure</a>,
-        <a href="https://github.com/kserrec/attalambda/blob/v0.11.0/core/typecheck.rkt">contract checks and propagation</a>,
-        <a href="https://github.com/kserrec/attalambda/blob/v0.11.0/core/render-error.rkt">diagnostic rendering</a>.</p>
+      <p>Sources: <a href="https://github.com/kserrec/attalambda/blob/v0.12.0/core/errors.rkt">Error structure</a>,
+        <a href="https://github.com/kserrec/attalambda/blob/v0.12.0/core/typecheck.rkt">contract checks and propagation</a>,
+        <a href="https://github.com/kserrec/attalambda/blob/v0.12.0/core/render-error.rkt">diagnostic rendering</a>.</p>
     </section>
 
     <section aria-labelledby="recursion">
@@ -585,8 +589,8 @@ frame  = pair(&lt;String "add"&gt;,
           the connection, not a guarantee of termination: demanding endless
           recursive work still runs forever.</p>
       </details>
-      <p>Sources: <a href="https://github.com/kserrec/attalambda/blob/v0.11.0/lang/expander.rkt">rec expansion</a>
-        and <a href="https://github.com/kserrec/attalambda/blob/v0.11.0/core/fix.rkt">fixed-point implementation</a>.</p>
+      <p>Sources: <a href="https://github.com/kserrec/attalambda/blob/v0.12.0/lang/expander.rkt">rec expansion</a>
+        and <a href="https://github.com/kserrec/attalambda/blob/v0.12.0/core/fix.rkt">fixed-point implementation</a>.</p>
     </section>
 
     <section aria-labelledby="host">
@@ -612,8 +616,8 @@ frame  = pair(&lt;String "add"&gt;,
         and this boundary. It is not a shortcut for implementing ordinary
         AttaLambda arithmetic or data operations with host numbers and records.
         The ordinary computation we traced remains lambda-encoded.</p>
-      <p>Sources: <a href="https://github.com/kserrec/attalambda/blob/v0.11.0/runtime/host.rkt">host dispatcher</a>
-        and <a href="https://github.com/kserrec/attalambda/blob/v0.11.0/runtime/codec.rkt">boundary conversions</a>.</p>
+      <p>Sources: <a href="https://github.com/kserrec/attalambda/blob/v0.12.0/runtime/host.rkt">host dispatcher</a>
+        and <a href="https://github.com/kserrec/attalambda/blob/v0.12.0/runtime/codec.rkt">boundary conversions</a>.</p>
     </section>
 
     <section aria-labelledby="checking">
@@ -629,12 +633,12 @@ frame  = pair(&lt;String "add"&gt;,
         other branch stays unevaluated, so <code>add</code> never inspects
         its arguments.</p>
       <p>Now <a href="get-started.html#check">check the file</a>.
-        All three checkers report <code>FAIL</code>. The first argument
+        All four checkers report <code>FAIL</code>. The first argument
         to <code>add</code> must be a number, but <code>TRUE</code> is a
         Boolean. The checker examines both branches and never prints
         the program’s answer. This is <em>static type checking</em>.</p>
       <p>Change just the inner <code>TRUE</code> to <code>2</code>.
-        The output stays <code>1</code> and all three checks pass.
+        The output stays <code>1</code> and all four checks pass.
         A check can tell you something that this run could never show.</p>
       <p>Sometimes the checker lacks enough information to decide.
         For example, <code>head</code> can return an Error on an empty List.
@@ -676,9 +680,9 @@ frame  = pair(&lt;String "add"&gt;,
         types in this way is <em>polymorphic</em>. The type says the
         result has the same type as the input. The body tells us that
         this particular function returns the very same value.</p>
-      <p>There is a third checker. System F expects us to write down
+      <p>System F and System Fω expect us to write down
         the parameter type, so this first file gets <code>PARTIAL</code>
-        under <code>--check=system-f</code>. What do we gain by writing
+        under both explicit checkers. What do we gain by writing
         types ourselves?</p>
     </section>
 
@@ -791,8 +795,8 @@ frame  = pair(&lt;String "add"&gt;,
         The two calls become <code>(f TRUE)</code> and <code>(f 1)</code>.
         We have the same function and calls we started with. Execution
         uses these ordinary expressions. The runtime still checks tags.</p>
-      <p>System F checked both definitions and all 19 source expressions.
-        The other checkers report <code>Input: erased</code>. They see
+      <p>System F and Fω each checked both definitions and all 19 source expressions.
+        The inference systems report <code>Input: erased</code>. They see
         16 expressions because the type abstraction and two type applications
         are gone. They still reject the two uses of <code>f</code>.
         An annotation alone cannot change their rules.</p>
@@ -801,11 +805,98 @@ frame  = pair(&lt;String "add"&gt;,
         time is which rule explains the difference.</p>
     </section>
 
+    <section aria-labelledby="kinds">
+      <h2 id="kinds">21. What can take a type as an argument?</h2>
+      <p>We supplied <code>Rat</code> to a function. Could we supply
+        <code>List</code> instead? Save this file as <code>seven.attl</code>.</p>
+      <pre tabindex="0" aria-label="A constructor as a type argument"><code>#lang attalambda
+(def seven = (type-lambda ((: F (-&gt; * *))) 7))
+(print (type-apply seven List))</code></pre>
+      <p>Run <code>./bin/attalambda --check=system-f-omega seven.attl</code>.
+        You get a full pass. Now replace <code>List</code> with
+        <code>(List Rat)</code>. Why does giving <em>more</em> information
+        make the check fail?</p>
+      <details>
+        <summary>What the binder asks for</summary>
+        <p><code>Rat</code> is a complete type. So is <code>(List Rat)</code>.
+          We write <code>*</code> for the shape of a complete type.
+          <code>List</code> still needs an element type. Give it one
+          complete type and it makes another. Its shape is
+          <code>(-&gt; * *)</code>. We call that shape a <em>kind</em>
+          and we call <code>List</code> a <em>type constructor</em>.</p>
+        <p>The binder gives <code>F</code> exactly this kind. System Fω
+          checks the kind of the argument against it. System F allows
+          only complete types for its type variables, so it rejects
+          the binder in both versions.</p>
+        <p>Simple and HM check <code>(def seven = 7)</code> followed by
+          <code>(print seven)</code>. Both checks pass. Both programs
+          print <code>7</code>. We have changed which types fit without
+          changing a single step of the computation.</p>
+      </details>
+      <p>Now <a href="examples.html#kinds">use F in a callback type</a>
+        to express a requirement that matters to the caller.</p>
+    </section>
+
+    <section aria-labelledby="quotation">
+      <h2 id="quotation">22. When is a call just data?</h2>
+      <p>At the prompt, enter <code>(add 1 2)</code>. You get <code>3</code>.
+        Try <code>'(add 1 2)</code>. You get
+        <code>[SYMBOL("add"), 1, 2]</code>. The apostrophe stands for
+        <code>quote</code>. It keeps the pieces separate. The first
+        piece is a Symbol, a value representing the name <code>add</code>.
+        The function it names was never called.</p>
+      <p>Try <code>(len '(stdout "quiet"))</code>. You get <code>2</code>.
+        The two pieces are a name and a String. No message is written.
+        A List may hold both at runtime. All four checkers require one
+        common element type, so checking the same expression in a
+        file reveals a conflict.</p>
+      <p>We can choose which parts to compute. The backquote starts a
+        template. A comma inserts one value. A comma followed by
+        <code>@</code> inserts all the elements of a List.</p>
+      <pre tabindex="0" aria-label="Insert values into a template"><code>#lang attalambda
+(def n = 2)
+(print `(1 ,n ,@(list 3 4)))</code></pre>
+      <p class="output-label">Output</p>
+      <pre tabindex="0" aria-label="Template output"><code>[1, 2, 3, 4]</code></pre>
+      <p>Every element here is a number, so all four checkers agree.
+        To give a quoted call a meaning, you could
+        <a href="examples.html#interpreter">write an interpreter</a>.
+        To give a new form a meaning before a program runs, use a macro.</p>
+    </section>
+
+    <section aria-labelledby="macros">
+      <h2 id="macros">23. How can we define a new form?</h2>
+      <p>Suppose we want to double a value by adding it to itself.
+        A macro rewrites the call before checking or execution.
+        What happens if both the caller and the macro use the name
+        <code>part</code>?</p>
+      <pre tabindex="0" aria-label="A private name in a macro"><code>#lang attalambda
+(define-syntax add-twice
+  (syntax-rules ()
+    ((_ base value)
+     (let ((part value)) (add base (add part part))))))
+(print (let ((part 1)) (add-twice part 3)))</code></pre>
+      <p class="output-label">Output</p>
+      <pre tabindex="0" aria-label="Macro output"><code>7</code></pre>
+      <p>The pattern matches <code>base</code> to the caller's
+        <code>part</code> and <code>value</code> to <code>3</code>.
+        To see which names belong together, give the macro's private
+        binding a fresh name on paper.</p>
+      <pre tabindex="0" aria-label="The same expression with distinct names"><code>(let ((part 1))
+  (let ((piece 3)) (add part (add piece piece))))</code></pre>
+      <p>The caller's <code>part</code> still means <code>1</code>.
+        If the new binding captured it, we would get <code>9</code>.
+        Preserving those binding relationships is called <em>hygiene</em>.
+        The checkers see the expanded expression too. Try
+        <a href="examples.html#modules">exporting a macro from a library</a>.</p>
+    </section>
+
     <section aria-labelledby="whole-picture">
-      <h2 id="whole-picture">21. Putting it together</h2>
+      <h2 id="whole-picture">24. Putting it together</h2>
       <p>We can now read the language as one connected construction:</p>
       <ol class="flow" aria-label="The complete mental model">
         <li>AttaLambda source gives us readable names and expressions.</li>
+        <li>Modules connect names across files. Macros expand into ordinary expressions.</li>
         <li>Optional checkers examine the source under different typing rules.</li>
         <li>Execution drops type annotations and type applications.</li>
         <li>Syntactic sugar expands into simpler forms.</li>
@@ -822,7 +913,7 @@ frame  = pair(&lt;String "add"&gt;,
         <a href="examples.html">Examples</a> for complete programs, and
         <a href="get-started.html">Get started</a> to run them or try the
         interactive shell. The
-        <a href="https://github.com/kserrec/attalambda/tree/v0.11.0">release source</a>
+        <a href="https://github.com/kserrec/attalambda/tree/v0.12.0">release source</a>
         lets you follow every layer further.</p>
       <p>For more on the calculus itself, Raúl Rojas's
         <a href="https://personal.utdallas.edu/~gupta/courses/apl/lambda.pdf"><cite>A
@@ -832,7 +923,7 @@ frame  = pair(&lt;String "add"&gt;,
   </main>
   <footer>
     <p>AttaLambda is open source under the
-      <a href="https://github.com/kserrec/attalambda/blob/v0.11.0/LICENSE">Apache License 2.0</a>.
+      <a href="https://github.com/kserrec/attalambda/blob/v0.12.0/LICENSE">Apache License 2.0</a>.
       This website uses the <a href="LICENSE">same license</a>.</p>
   </footer>
 </body>

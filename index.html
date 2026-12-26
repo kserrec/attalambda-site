@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Learn type theory with a small Lisp. Run a program, then compare simple types, Hindley–Milner and System F on the same code.">
+  <meta name="description" content="Learn type theory with a small Lisp. Run a program, then compare simple types, Hindley–Milner, System F and System Fω on the same code.">
   <title>AttaLambda — Learn type theory with a small Lisp</title>
   <link rel="stylesheet" href="style.css">
 </head>
@@ -20,10 +20,10 @@
     </nav>
   </header>
   <main>
-    <h1>One program, three type systems</h1>
+    <h1>One program, four type systems</h1>
     <p>AttaLambda is a small Lisp built on pure, untyped lambda calculus.
       Use it to learn type theory by running a program and comparing what
-      three type checkers can tell you about the same code.</p>
+      four type checkers can tell you about the same code.</p>
     <p>Here <code>square</code> multiplies a number by itself.
       <code>map</code> applies it to each number in a list.</p>
     <pre tabindex="0" aria-label="A complete AttaLambda program"><code>#lang attalambda
@@ -42,18 +42,24 @@
     <p>Take a function that returns whatever you give it. Does it matter
       whether you call it by name or pass it to another function first?
       <a href="examples.html#comparison">Compare three versions of this program</a>
-      under simple types, Hindley–Milner and System F.</p>
-    <p>Checking is optional. All three share one way of running programs.
+      under simple types, Hindley–Milner, System F and System Fω.</p>
+    <p>Checking is optional. All four share one way of running programs.
       After the type annotations and shorthand disappear, ordinary computation
       uses just variables, one-argument functions and function calls.
       That is <a href="learn.html#foundation">pure untyped lambda calculus</a>.</p>
+    <h2>What if the program itself is data?</h2>
+    <p><code>(add 1 2)</code> gives you a number. Put a quote in front
+      and you can examine the name and the arguments separately.
+      <a href="learn.html#quotation">Try it in the shell</a>, then
+      <a href="examples.html#modules">define a new form and share it</a>
+      or <a href="examples.html#interpreter">run a little interpreter</a>.</p>
     <p>The <a href="language.html">language guide</a> covers exact numbers,
       runtime checks and the boundary for input and output. Our goal is
       a general-purpose Lisp that keeps this small core.</p>
   </main>
   <footer>
     <p>AttaLambda is open source under the
-      <a href="https://github.com/kserrec/attalambda/blob/v0.11.0/LICENSE">Apache License 2.0</a>.
+      <a href="https://github.com/kserrec/attalambda/blob/v0.12.0/LICENSE">Apache License 2.0</a>.
       This website uses the <a href="LICENSE">same license</a>.</p>
   </footer>
 </body>

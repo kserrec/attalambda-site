@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Download AttaLambda 0.11.0 for Linux x86-64, verify it, run a file, compare three optional type checkers and try the interactive shell.">
+  <meta name="description" content="Download AttaLambda 0.12.0 for Linux x86-64, verify it, run a file, compare four optional type checkers and try the interactive shell.">
   <title>Get started — AttaLambda</title>
   <link rel="stylesheet" href="style.css">
 </head>
@@ -21,33 +21,33 @@
   </header>
   <main>
     <h1>Get started</h1>
-    <p>The public binary download for AttaLambda v0.11.0 supports
+    <p>The public binary download for AttaLambda v0.12.0 supports
       <strong>Linux x86-64</strong>. It includes its own Racket runtime;
       you do not need to install Racket separately.</p>
     <p>Find the downloads on <a href="https://github.com/kserrec/attalambda/releases">GitHub
       releases</a>, or inspect the <a href="https://github.com/kserrec/attalambda">source
       repository</a>. These instructions were tested with
-      <a href="https://github.com/kserrec/attalambda/releases/tag/v0.11.0">v0.11.0</a>.</p>
+      <a href="https://github.com/kserrec/attalambda/releases/tag/v0.12.0">v0.12.0</a>.</p>
 
     <h2 id="download">1. Download and verify</h2>
     <p>Save both files in the same directory:</p>
     <ul>
-      <li><a href="https://github.com/kserrec/attalambda/releases/download/v0.11.0/attalambda-0.11.0-linux-x86_64.tar.gz">attalambda-0.11.0-linux-x86_64.tar.gz</a></li>
-      <li><a href="https://github.com/kserrec/attalambda/releases/download/v0.11.0/SHA256SUMS">SHA256SUMS</a></li>
+      <li><a href="https://github.com/kserrec/attalambda/releases/download/v0.12.0/attalambda-0.12.0-linux-x86_64.tar.gz">attalambda-0.12.0-linux-x86_64.tar.gz</a></li>
+      <li><a href="https://github.com/kserrec/attalambda/releases/download/v0.12.0/SHA256SUMS">SHA256SUMS</a></li>
     </ul>
     <p>From that directory, check the archive’s checksum:</p>
     <pre tabindex="0" aria-label="Verify the download"><code>sha256sum -c SHA256SUMS</code></pre>
     <p class="output-label">Expected output</p>
-    <pre tabindex="0" aria-label="Checksum verification output"><code>attalambda-0.11.0-linux-x86_64.tar.gz: OK
+    <pre tabindex="0" aria-label="Checksum verification output"><code>attalambda-0.12.0-linux-x86_64.tar.gz: OK
 </code></pre>
     <p>Continue only if the archive reports <code>OK</code>.</p>
 
     <h2>2. Extract and run</h2>
-    <pre tabindex="0" aria-label="Extract the distribution and check its version"><code>tar -xzf attalambda-0.11.0-linux-x86_64.tar.gz
-cd attalambda-0.11.0-linux-x86_64
+    <pre tabindex="0" aria-label="Extract the distribution and check its version"><code>tar -xzf attalambda-0.12.0-linux-x86_64.tar.gz
+cd attalambda-0.12.0-linux-x86_64
 ./bin/attalambda --version</code></pre>
     <p class="output-label">Version output</p>
-    <pre tabindex="0" aria-label="Version output"><code>AttaLambda 0.11.0
+    <pre tabindex="0" aria-label="Version output"><code>AttaLambda 0.12.0
 </code></pre>
     <p>Keep the extracted distribution together, including its <code>bin/</code>
       and <code>lib/</code> directories. Run the included hello example:</p>
@@ -80,16 +80,17 @@ cd attalambda-0.11.0-linux-x86_64
       without printing program output, reading answers or performing
       file and network operations requested by the program.</p>
     <p>Plain <code>--check</code> selects Hindley–Milner. To compare the
-      three systems, save the <a href="examples.html#explicit">polymorphic
+      four systems, save the <a href="examples.html#explicit">polymorphic
       parameter example</a> as <code>use-both.attl</code> here. Run each
       command separately.</p>
-    <pre tabindex="0" aria-label="Compare three checks and one run"><code>./bin/attalambda --check=simple use-both.attl
+    <pre tabindex="0" aria-label="Compare four checks and one run"><code>./bin/attalambda --check=simple use-both.attl
 ./bin/attalambda --check=hm use-both.attl
 ./bin/attalambda --check=system-f use-both.attl
+./bin/attalambda --check=system-f-omega use-both.attl
 ./bin/attalambda use-both.attl</code></pre>
-    <p>Expect <code>FAIL</code> twice, then <code>FULL PASS</code>,
+    <p>Expect <code>FAIL</code> twice, then <code>FULL PASS</code> twice,
       then <code>1</code>. The first two checkers require one input type
-      for the parameter. System F lets the caller supply a function that
+      for the parameter. System F and System Fω let the caller supply a function that
       works at many types. <a href="learn.html#polymorphic-parameter">Follow
       the two calls</a> or <a href="language.html#reports">read a report</a>.</p>
     <p>Read unfamiliar programs before running them. A successful check
@@ -122,6 +123,12 @@ cd attalambda-0.11.0-linux-x86_64
     <p>The shell evaluates entries. You can use type annotations there,
       but the shell erases them before evaluation. Save a complete program
       to a file to check it with <code>--check</code>.</p>
+    <h2>6. Try a larger program</h2>
+    <p>Open <code>GETTING_STARTED.md</code> in the extracted directory.
+      The guide includes the complete files for
+      <a href="examples.html#interpreter">a lambda calculus interpreter and a scope checker</a>.
+      You can work through them offline. For a shorter introduction,
+      try <a href="examples.html#modules">a two-file program</a>.</p>
     <h2>Keep going</h2>
     <p>Run <code>./bin/attalambda --help</code> for command-line usage.
       Try the <a href="examples.html">examples</a>,
@@ -130,7 +137,7 @@ cd attalambda-0.11.0-linux-x86_64
   </main>
   <footer>
     <p>AttaLambda is open source under the
-      <a href="https://github.com/kserrec/attalambda/blob/v0.11.0/LICENSE">Apache License 2.0</a>.
+      <a href="https://github.com/kserrec/attalambda/blob/v0.12.0/LICENSE">Apache License 2.0</a>.
       This website uses the <a href="LICENSE">same license</a>.</p>
   </footer>
 </body>

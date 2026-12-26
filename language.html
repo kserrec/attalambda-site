@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="A guide to the Lisp syntax, runtime values, effects and three optional type systems in AttaLambda 0.11.0, with commands and report meanings.">
+  <meta name="description" content="A guide to the Lisp syntax, runtime values, effects and four optional type systems in AttaLambda 0.12.0, with commands and report meanings.">
   <title>The language — AttaLambda</title>
   <link rel="stylesheet" href="style.css">
 </head>
@@ -23,11 +23,12 @@
     <h1>The language</h1>
     <p>AttaLambda builds ordinary computation from pure, untyped lambda calculus,
       adds readable syntax and runtime contracts, and uses a separate host
-      boundary for effects. This page is a concise overview of version 0.11.0.
+      boundary for effects. This page is a concise overview of version 0.12.0.
       <a href="learn.html">Learn</a> develops the ideas from the ground up.</p>
     <nav aria-label="On this page">
       <a href="#syntax">Syntax</a> · <a href="#types">Runtime types</a> ·
       <a href="#checking">Checkers</a> · <a href="#system-f">System F</a> ·
+      <a href="#kinds">Fω</a> · <a href="#modules">Modules</a> ·
       <a href="#reports">Reports</a> · <a href="#data">Data</a> ·
       <a href="#effects">Effects</a>
     </nav>
@@ -62,10 +63,32 @@
     <p>These are syntax fragments; names such as <code>x</code> need a binding
       in the surrounding program. <a href="learn.html#sugar">Learn: how def expands</a>.</p>
 
+    <h2 id="modules">Data, macros and modules</h2>
+    <dl>
+      <dt><code>(quote (add 1 2))</code> or <code>'(add 1 2)</code></dt>
+      <dd>Build the List <code>[SYMBOL("add"), 1, 2]</code>.
+        Use <code>symbol-eq</code> to compare names. Inside
+        <code>quasiquote</code>, use <code>unquote</code> to insert a
+        value or <code>unquote-splicing</code> to insert List elements.
+        <a href="learn.html#quotation">Try both in a template</a>.</dd>
+      <dt><code>define-syntax</code> and <code>syntax-rules</code></dt>
+      <dd>The first matching pattern supplies pieces to a template.
+        Introduced names retain their binding context. A discarded
+        argument contributes no expression to check or run.
+        <a href="learn.html#macros">Trace a macro expansion</a>.</dd>
+      <dt><code>--program main.attl library.attl</code></dt>
+      <dd>Supply the entry file first and every library it needs.
+        Each file contains one <code>module</code> form with explicit
+        <code>import</code> and <code>export</code> clauses. Imports select
+        names from the modules you supply. Cycles are rejected.
+        Values shared by multiple clients keep one binding.
+        <a href="examples.html#modules">Run a two-file example</a>.</dd>
+    </dl>
+
     <h2 id="types">Values and runtime types</h2>
     <p>Ordinary public data values carry a type tag and payload in a
       lambda-encoded pair. Tags identify Error, Bool, List, Result, Char,
-      String, Rat, Unit, Byte, Option, and Map. Public <code>TRUE</code> and
+      String, Rat, Unit, Byte, Option, Map and Symbol. Public <code>TRUE</code> and
       <code>FALSE</code> carry the Bool tag; public <code>if</code> checks it.</p>
     <p>Public operations check their required argument tags at runtime and
       return Errors on mismatches. The same checks run regardless of any
@@ -75,8 +98,8 @@
       <a href="learn.html#runtime-types">runtime checking</a>.</p>
 
     <h2 id="checking">Optional static checking</h2>
-    <p>Check one <code>.attl</code> file at a time. The checker reads the
-      file once and examines the whole program, including unused definitions
+    <p>Check a single file or a <a href="#modules">complete program</a>.
+      The checker reads each file once and examines the whole program, including unused definitions
       and both branches of a conditional. It never evaluates the program.
       Running the file is a separate command.</p>
     <dl>
@@ -93,12 +116,16 @@
       <dd>You supply parameter types and write where a type is introduced
         and where it is chosen. The checker works out result types.
         A parameter or result can itself be polymorphic.</dd>
+      <dt><code>--check=system-f-omega</code> · System Fω</dt>
+      <dd>You may also abstract over type constructors, such as
+        <code>List</code>. The checker verifies the <a href="#kinds">kind</a>
+        of each type argument.</dd>
     </dl>
     <p>The first two checkers erase type annotations, type abstractions and
       type applications. When they do, the report says <code>Input: erased</code>.
-      Only System F checks the types you wrote. All modes require well-formed
+      System F and Fω check the types you wrote. All modes require well-formed
       syntax. For example, an arrow missing its result type is invalid source.</p>
-    <p><a href="examples.html#comparison">Compare the three systems on one
+    <p><a href="examples.html#comparison">Compare the four systems on one
       example</a> or <a href="get-started.html#check">try the commands</a>.</p>
 
     <h2 id="system-f">Five forms for System F</h2>
@@ -128,8 +155,9 @@
       values have separate scopes. An existing function named
       <code>type-apply</code> or <code>type-lambda</code> keeps its meaning.</p>
     <p>Base types are <code>Rat</code>, <code>Bool</code>, <code>String</code>,
-      <code>Char</code>, <code>Byte</code>, <code>Unit</code> and
-      <code>Error</code>. Container types are <code>(List A)</code>,
+      <code>Char</code>, <code>Byte</code>, <code>Unit</code>,
+      <code>Error</code> and <code>(Symbol)</code>. The parentheses distinguish
+      the Symbol type from a variable named <code>Symbol</code>. Container types are <code>(List A)</code>,
       <code>(Option A)</code>, <code>(Result A)</code> and
       <code>(Map K V)</code>. Here <code>A</code>, <code>K</code> and
       <code>V</code> stand for types. A Result varies in its success type.
@@ -149,9 +177,26 @@
         type variable do not establish this requirement. For example,
         you can return an arbitrary <code>x</code> unchanged, but its
         type alone cannot establish that <code>print</code> can render it.</p>
-      <p>See the <a href="https://github.com/kserrec/attalambda/blob/v0.11.0/docs/static-checking-contracts.md">library contracts</a>
-        and <a href="https://github.com/kserrec/attalambda/blob/v0.11.0/docs/design/system-f.md#library-constants">System F rules for built-ins</a>.</p>
+      <p>See the <a href="https://github.com/kserrec/attalambda/blob/v0.12.0/docs/static-checking-contracts.md">library contracts</a>
+        and <a href="https://github.com/kserrec/attalambda/blob/v0.12.0/docs/design/system-f.md#library-constants">System F rules for built-ins</a>.</p>
     </details>
+
+    <h2 id="kinds">Kinds in System Fω</h2>
+    <p>A type describes a value. A kind describes a type expression.
+      <code>Rat</code> and <code>(List Rat)</code> have kind <code>*</code>.
+      <code>List</code> has kind <code>(-&gt; * *)</code>.
+      <code>Map</code> takes two type arguments, one at a time.
+      Its kind is <code>(-&gt; * (-&gt; * *))</code>.</p>
+    <p>Write <code>(type-lambda ((: F (-&gt; * *))) body)</code> to
+      abstract over constructors. In a type, <code>(F Rat)</code>
+      applies the constructor. In a term, <code>(type-apply f List)</code>
+      supplies one. System F rejects higher-kinded binders.</p>
+    <p>In a type position a lambda can compute a type.
+      <code>((lambda (a) (List a)) Rat)</code> reduces to
+      <code>(List Rat)</code>. Fω checks kinds and compares types
+      before execution erases that information.
+      <a href="learn.html#kinds">Try a one-word change</a> or
+      <a href="https://github.com/kserrec/attalambda/blob/v0.12.0/docs/design/system-f-omega.md#checking-and-equality">read the equality rules</a>.</p>
 
     <h2 id="reports">Reading a report</h2>
     <dl>
@@ -186,7 +231,7 @@ Type conflicts: 1</code></pre>
     <p>Invalid arguments (64), invalid source (65), unavailable or
       refused files (66), internal or report failures (70) and interruption
       (130) are separate from these three verdicts.
-      <a href="https://github.com/kserrec/attalambda/blob/v0.11.0/docs/static-checking-corpus.md">See measurements on the five included files</a>.</p>
+      <a href="https://github.com/kserrec/attalambda/blob/v0.12.0/docs/static-checking-corpus.md">See measurements on the five included files</a>.</p>
 
     <h2 id="numbers">Exact numbers</h2>
     <p>Numbers are exact Rats: a signed numerator over a positive denominator,
@@ -237,10 +282,13 @@ Type conflicts: 1</code></pre>
       through a fixed-point combinator built from lambdas and application.
       A self-recursive ordinary <code>def</code> is intentionally rejected.</p>
     <p>Within a recursive body, every recursive call uses the same type.
-      System F requires a full type for the recursive name, such as
+      System F and Fω require a full type for the recursive name, such as
       <code>(: sum (-&gt; (List Rat) Rat))</code>. That type must have no
       free variables or <code>forall</code>. The body must agree
       with that type. See the <a href="examples.html#sum">annotated sum</a>.</p>
+    <p>Repeated calls share earlier steps. A long-running input loop
+      can retain those steps in memory.
+      <a href="https://github.com/kserrec/attalambda/blob/v0.12.0/docs/design/practical-lisp-measurements.md#can-we-change-the-fixed-point-for-every-program">See the measurements</a>.</p>
     <p><a href="examples.html#recursion">Run factorial</a>, or
       <a href="learn.html#recursion">learn how the recursive connection works</a>.</p>
 
@@ -270,7 +318,7 @@ Type conflicts: 1</code></pre>
         its former target alone.</p>
       <p><code>tcp-listen</code> enables address reuse so a server can
         restart on a recently closed port. See the
-        <a href="https://github.com/kserrec/attalambda/blob/v0.11.0/docs/design/host-boundary.md">host contracts</a>
+        <a href="https://github.com/kserrec/attalambda/blob/v0.12.0/docs/design/host-boundary.md">host contracts</a>
         for details.</p>
     </details>
 
@@ -280,16 +328,16 @@ Type conflicts: 1</code></pre>
       <a href="examples.html#larger-examples">Larger examples</a> combine
       files, networking, and data operations.</p>
     <p>This overview and <a href="learn.html">Learn</a> describe
-      <a href="https://github.com/kserrec/attalambda/releases/tag/v0.11.0">AttaLambda
-      v0.11.0</a>, checked against its
-      <a href="https://github.com/kserrec/attalambda/tree/v0.11.0">release source</a>
+      <a href="https://github.com/kserrec/attalambda/releases/tag/v0.12.0">AttaLambda
+      v0.12.0</a>, checked against its
+      <a href="https://github.com/kserrec/attalambda/tree/v0.12.0">release source</a>
       and public Linux artifact. The
-      <a href="https://github.com/kserrec/attalambda/blob/v0.11.0/docs/API.md">full API reference</a>
+      <a href="https://github.com/kserrec/attalambda/blob/v0.12.0/docs/API.md">full API reference</a>
       lists the operations and their contracts.</p>
   </main>
   <footer>
     <p>AttaLambda is open source under the
-      <a href="https://github.com/kserrec/attalambda/blob/v0.11.0/LICENSE">Apache License 2.0</a>.
+      <a href="https://github.com/kserrec/attalambda/blob/v0.12.0/LICENSE">Apache License 2.0</a>.
       This website uses the <a href="LICENSE">same license</a>.</p>
   </footer>
 </body>
